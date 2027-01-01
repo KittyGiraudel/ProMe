@@ -5,6 +5,8 @@ import { useEffect, useRef } from 'react'
 import { useMapActions } from '@/components/MapCellContextMenu/useMapActions'
 import { useSettings } from '@/components/PageSettings/SettingsContext'
 import type { CellCoordinate } from '@/lib/character/types'
+import { formatDisplayedCellReference } from '@/lib/map/coordinates'
+import { isRectVisibleInViewport, rectsOverlap } from '@/lib/map/viewport'
 import type { BiomeId } from '@/lib/types'
 import { useMapState } from './useMapState'
 
@@ -19,6 +21,35 @@ function isInTextField(target: EventTarget | null): boolean {
   if (tag === 'input' || tag === 'textarea') return true
   if ((target as HTMLElement).isContentEditable) return true
   return false
+}
+
+function hasPageTextSelection(): boolean {
+  const selection = window.getSelection()
+  if (!selection || selection.isCollapsed) return false
+  return selection.toString().length > 0
+}
+
+function isSelectedMapCellVisible(selectedCell: CellCoordinate): boolean {
+  const cell =
+    document.getElementById(formatDisplayedCellReference(selectedCell)) ??
+    document.querySelector(
+      `.MapCell[data-q="${selectedCell.q}"][data-r="${selectedCell.r}"]`
+    )
+  if (!cell) return false
+
+  const cellRect = cell.getBoundingClientRect()
+  if (
+    !isRectVisibleInViewport(cellRect, window.innerWidth, window.innerHeight)
+  ) {
+    return false
+  }
+
+  const scroller = cell.closest('.MapScroller')
+  if (scroller && !rectsOverlap(cellRect, scroller.getBoundingClientRect())) {
+    return false
+  }
+
+  return true
 }
 
 export function useMapCopyPaste({
@@ -41,7 +72,9 @@ export function useMapCopyPaste({
         if (!(e.metaKey || e.ctrlKey)) return
         if (e.key !== 'c' && e.key !== 'v') return
         if (isInTextField(e.target)) return
+        if (hasPageTextSelection()) return
         if (!selectedCell) return
+        if (!isSelectedMapCellVisible(selectedCell)) return
 
         if (e.key === 'c') {
           e.preventDefault()
