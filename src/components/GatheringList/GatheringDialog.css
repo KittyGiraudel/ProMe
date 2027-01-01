@@ -1,0 +1,18 @@
+.GatheringDialog__hint {
+  margin-top: 1em;
+}
+
+.GatheringDialog__hint p,
+.GatheringDialog__hint ul {
+  margin: 0;
+}
+
+.GatheringDialog__hint ul {
+  padding-inline-start: 1.25em;
+}
+
+.GatheringDialog__hint p + p,
+.GatheringDialog__hint p + ul,
+.GatheringDialog__hint ul + p {
+  margin-top: 0.5em;
+}

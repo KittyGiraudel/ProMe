@@ -3,11 +3,14 @@
 import { Alert, Empty, Modal, Tabs } from 'antd'
 import { useTranslations } from 'next-intl'
 import { BiomeBubble } from '@/components/BiomeBubble/BiomeBubble'
+import { RichText } from '@/components/RichText/RichText'
 import { BIOME_IDS } from '@/constants/misc'
 import type { GatherableBiomeId } from '@/lib/gathering/schema'
 import { GATHERING_SCHEMA } from '@/lib/gathering/schema'
 import type { PossibleBiomeId, TranslationKey } from '@/lib/types'
 import { GatheringList } from './GatheringList'
+
+import './GatheringDialog.css'
 
 type Props = {
   open: boolean
@@ -54,9 +57,9 @@ export default function GatheringDialog({
                 <GatheringList biome={biome as GatherableBiomeId} />
                 {key && (
                   <Alert
+                    className='GatheringDialog__hint'
                     type={key.includes('warning') ? 'warning' : 'info'}
-                    title={t(key)}
-                    style={{ marginTop: '1em' }}
+                    title={<RichText text={t(key)} lineBreaks={false} />}
                   />
                 )}
               </>
