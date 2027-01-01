@@ -1,9 +1,12 @@
 'use client'
 
-import { Alert, Empty, Modal, Tabs } from 'antd'
+import { Alert, Button, Empty, Modal, Tabs } from 'antd'
 import { useTranslations } from 'next-intl'
 import { BiomeBubble } from '@/components/BiomeBubble/BiomeBubble'
+import { DiceRollResult } from '@/components/DiceRollResult/DiceRollResult'
+import { Spacing } from '@/components/Spacing/Spacing'
 import { BIOME_IDS } from '@/constants/misc'
+import { useNotify } from '@/hooks/useNotify'
 import type { GatherableBiomeId } from '@/lib/gathering/schema'
 import { GATHERING_SCHEMA } from '@/lib/gathering/schema'
 import type { PossibleBiomeId, TranslationKey } from '@/lib/types'
@@ -21,15 +24,30 @@ export default function GatheringDialog({
   currentBiome,
 }: Props) {
   const t = useTranslations()
+  const notification = useNotify()
   const defaultActiveKey =
     currentBiome === 'unexplored' ? BIOME_IDS[0] : currentBiome
+
+  function handleRollDie() {
+    notification.open({
+      title: t('characters.tools.die_title'),
+      description: <DiceRollResult />,
+      placement: 'bottomLeft',
+    })
+  }
 
   return (
     <Modal
       open={open}
       onCancel={onClose}
       title={t('characters.map.gathering_dialog_title')}
-      footer={null}
+      footer={
+        <Spacing orientation='horizontal' size='small'>
+          <Button type='link' onClick={handleRollDie}>
+            {t('characters.tools.die_action')}
+          </Button>
+        </Spacing>
+      }
       destroyOnHidden>
       <Tabs
         defaultActiveKey={defaultActiveKey}
