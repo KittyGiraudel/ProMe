@@ -1,7 +1,12 @@
 'use client'
 
 import type { FormListFieldData } from 'antd/es/form'
-import { type Dispatch, type SetStateAction, useEffect, useState } from 'react'
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+} from 'react'
 import { useHash } from '@/components/Navigation/useHash'
 import { useSettings } from '@/components/PageSettings/SettingsContext'
 import { PAGE_SIZE } from '@/hooks/useJournalActions'
@@ -18,6 +23,12 @@ function findFilteredFieldIndex(
   entryId: string
 ): number {
   return fields.findIndex(field => entries[field.name]?.id === entryId)
+}
+
+function scrollJournalEntryIntoView(entryId: string) {
+  document
+    .getElementById(journalEntryAnchorId(entryId))
+    ?.scrollIntoView({ block: 'center' })
 }
 
 /**
@@ -43,7 +54,6 @@ export function useJournalHashNavigation({
   const { settings } = useSettings()
   const reverseChronological = settings.journal.timelineReverseChronological
   const entryId = parseJournalEntryIdFromHash(hash)
-  const [activation, setActivation] = useState(0)
   const fieldIndex =
     entryId == null
       ? -1
@@ -51,35 +61,23 @@ export function useJournalHashNavigation({
   const entryExists =
     entryId != null && entries.some(entry => entry.id === entryId)
 
-  useEffect(function retriggerSameJournalHashClicks() {
-    function handleClick(event: MouseEvent) {
-      const target = event.target
-      if (!(target instanceof Element)) return
-      const anchor = target.closest('a[href^="#journal-"]')
-      if (!anchor) return
-      const clickedId = parseJournalEntryIdFromHash(anchor.getAttribute('href'))
-      if (!clickedId) return
-      if (clickedId === parseJournalEntryIdFromHash(window.location.hash)) {
-        setActivation(value => value + 1)
-      }
-    }
+  const revealEntry = useCallback(
+    (targetId: string) => {
+      if (!entries.some(entry => entry.id === targetId)) return
 
-    document.addEventListener('click', handleClick, true)
-    return () => document.removeEventListener('click', handleClick, true)
-  }, [])
-
-  useEffect(
-    function revealHashedJournalEntry() {
-      if (!entryId || !entryExists) return
-
-      if (fieldIndex < 0) {
+      const targetIndex = findFilteredFieldIndex(
+        filteredFields,
+        entries,
+        targetId
+      )
+      if (targetIndex < 0) {
         if (searchTerm !== '') setSearchTerm('')
         return
       }
 
       setCurrentPage(
         journalPageForIndex(
-          fieldIndex,
+          targetIndex,
           filteredFields.length,
           PAGE_SIZE,
           reverseChronological
@@ -87,11 +85,8 @@ export function useJournalHashNavigation({
       )
     },
     [
-      activation,
-      entryExists,
-      entryId,
-      fieldIndex,
-      filteredFields.length,
+      entries,
+      filteredFields,
       reverseChronological,
       searchTerm,
       setCurrentPage,
@@ -100,11 +95,43 @@ export function useJournalHashNavigation({
   )
 
   useEffect(
+    function retriggerSameJournalHashClicks() {
+      function handleClick(event: MouseEvent) {
+        const target = event.target
+        if (!(target instanceof Element)) return
+        const anchor = target.closest('a[href^="#journal-"]')
+        if (!anchor) return
+        const clickedId = parseJournalEntryIdFromHash(
+          anchor.getAttribute('href')
+        )
+        if (!clickedId) return
+        if (clickedId !== parseJournalEntryIdFromHash(window.location.hash)) {
+          return
+        }
+
+        revealEntry(clickedId)
+        requestAnimationFrame(() => scrollJournalEntryIntoView(clickedId))
+      }
+
+      document.addEventListener('click', handleClick, true)
+      return () => document.removeEventListener('click', handleClick, true)
+    },
+    [revealEntry]
+  )
+
+  useEffect(
+    function revealHashedJournalEntry() {
+      if (!entryId || !entryExists) return
+      revealEntry(entryId)
+    },
+    [entryExists, entryId, fieldIndex, revealEntry]
+  )
+
+  useEffect(
     function scrollHashedJournalEntryIntoView() {
       if (!entryId) return
-      const element = document.getElementById(journalEntryAnchorId(entryId))
-      element?.scrollIntoView({ block: 'center' })
+      scrollJournalEntryIntoView(entryId)
     },
-    [activation, currentPage, entryId, fieldIndex]
+    [currentPage, entryId, fieldIndex]
   )
 }
