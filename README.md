@@ -25,7 +25,7 @@ Companion app for the solo TTRPG _The Protector’s Memories_ / _Les Souvenirs d
 
 ## Usage
 
-Clone the repository, install dependencies, and start the development server. Node.js 24 or newer is required.
+Clone the repository, install dependencies, and start the development server. Node.js 26 or newer is required.
 
 ```sh
 git clone git@github.com:KittyGiraudel/ProMe.git
