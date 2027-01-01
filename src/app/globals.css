@@ -30,13 +30,13 @@ html,
 body {
   max-width: 100vw;
   /**
-   * `overflow-x: hidden` forces `overflow-y` to compute to `auto`, which turns
-   * both `html` and `body` into nested scroll containers. The document then
-   * only scrolls a short distance and leaves a dead zone at the bottom of the
-   * page. `clip` cuts off horizontal overflow without creating a scroll
-   * container, so vertical scrolling stays on the viewport.
+   * Do not set `overflow-x` on `html` or `body`.
+   * `hidden` forces `overflow-y` to `auto` and creates nested scroll
+   * containers, which leaves a dead zone at the bottom of the page.
+   * `clip` avoids that, but Ant Design’s modal lock sets
+   * `overflow-y: hidden` on `body`; `clip` then computes to `hidden`,
+   * the document collapses, and the page jumps up behind a cropped view.
    */
-  overflow-x: clip;
 }
 
 body {

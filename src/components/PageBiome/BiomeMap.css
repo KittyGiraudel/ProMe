@@ -1,3 +1,7 @@
+.BiomeMap {
+  overflow-x: clip;
+}
+
 .BiomeMap__cover {
   position: relative;
 
