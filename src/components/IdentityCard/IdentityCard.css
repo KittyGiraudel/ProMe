@@ -2,6 +2,7 @@
   border-radius: 0.5em;
   padding: 1em;
   background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
+  margin-bottom: 0;
 }
 
 .IdentityCard__Power strong {
