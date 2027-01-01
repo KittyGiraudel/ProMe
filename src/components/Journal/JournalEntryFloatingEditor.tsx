@@ -5,9 +5,12 @@ import MinusOutlined from '@ant-design/icons/lib/icons/MinusOutlined'
 import PlusOutlined from '@ant-design/icons/lib/icons/PlusOutlined'
 import { Button, Card, Form, Input, Tooltip } from 'antd'
 import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { getFloatingJournalOccupiedHeight } from '@/lib/journal/floatingJournalOccupiedHeight'
 
 import './JournalEntryFloatingEditor.css'
+
+const JOURNAL_FLOATING_OCCUPIED_VAR = '--journal-floating-occupied'
 
 type JournalEntryFloatingEditorProps = {
   fieldName: number
@@ -24,6 +27,36 @@ export function JournalEntryFloatingEditor({
 }: JournalEntryFloatingEditorProps) {
   const t = useTranslations()
   const [isCollapsed, setIsCollapsed] = useState(false)
+  const editorRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(function publishOccupiedHeight() {
+    const node = editorRef.current
+    if (!node) return
+
+    const root = document.documentElement
+
+    const updateOccupiedHeight = () => {
+      const occupied = getFloatingJournalOccupiedHeight(
+        node.getBoundingClientRect().top,
+        window.innerHeight
+      )
+      root.dataset.journalFloating = ''
+      root.style.setProperty(JOURNAL_FLOATING_OCCUPIED_VAR, `${occupied}px`)
+    }
+
+    updateOccupiedHeight()
+
+    const observer = new ResizeObserver(updateOccupiedHeight)
+    observer.observe(node)
+    window.addEventListener('resize', updateOccupiedHeight)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', updateOccupiedHeight)
+      delete root.dataset.journalFloating
+      root.style.removeProperty(JOURNAL_FLOATING_OCCUPIED_VAR)
+    }
+  }, [])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -37,6 +70,7 @@ export function JournalEntryFloatingEditor({
 
   return (
     <Card
+      ref={editorRef}
       title={<h2>{t('characters.journal.floating_editor_title')}</h2>}
       className='JournalFloatingEditor'
       role='region'
