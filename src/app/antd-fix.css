@@ -67,6 +67,18 @@
 }
 
 /**
+ * 1. Lift bottom notifications above the floating journal editor so they do
+ *    not cover it. `--journal-floating-occupied` is the space from the top of
+ *    the editor to the bottom of the viewport.
+ *    +12px is the same gap used between the nav and top-right notifications.
+ */
+html[data-journal-floating] .ant-notification-bottom,
+html[data-journal-floating] .ant-notification-bottomLeft,
+html[data-journal-floating] .ant-notification-bottomRight {
+  bottom: calc(var(--journal-floating-occupied) + 12px) !important; /* 1 */
+}
+
+/**
  * 1. Apply the focus outline to buttons, which is surprisingly not done by
  *    Ant Design, as well as the close button from the Alert component.
  *    See: https://github.com/ant-design/ant-design/pull/57695
