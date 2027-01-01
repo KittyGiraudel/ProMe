@@ -8,7 +8,7 @@
  * - **Phase** — day vs night half (`isClockDayPhase`, `isClockNightPhase`)
  * - **Stamina changed** — rescale slice index when segment count changes (`remapClockPositionForTotalSegments`)
  *
- * Sheet toasts when the clock changes are handled in `clockPositionNotifications.ts` (Ant Design + i18n).
+ * Sheet toasts when the clock changes are handled in `clockFeedback.ts` and `useSetClockToRawTargetWithToast`.
  */
 
 /** Result of folding an unwrapped target index onto the ring and comparing day vs night. */
