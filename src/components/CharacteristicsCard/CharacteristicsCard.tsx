@@ -218,9 +218,8 @@ function LabelWithHelp({ label, tooltip }: { label: string; tooltip: string }) {
         title={label}
         content={
           <>
-            {tooltip.split('\n').map((paragraph, index) => (
+            {tooltip.split('\n').map(paragraph => (
               <Typography.Text
-                strong={index === 0}
                 key={paragraph}
                 style={{ display: 'block', marginBottom: 8 }}>
                 {paragraph}
