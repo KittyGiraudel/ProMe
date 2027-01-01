@@ -107,3 +107,12 @@ button:focus-visible,
 .ant-btn {
   --ant-btn-shadow: none !important; /* 1 */
 }
+
+/**
+ * 1. Card actions wrap each item in a full-width span with `cursor: pointer`,
+ *    so hovering empty footer space looks like the whole row is clickable.
+ *    Keep the pointer on the control (button or link) itself.
+ */
+.ant-card .ant-card-actions > li > span {
+  cursor: default; /* 1 */
+}
