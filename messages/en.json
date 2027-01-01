@@ -431,7 +431,7 @@
         "4": "3 × Leaf",
         "5": "2 × Berry",
         "6": "Any of the above",
-        "hint": "To collect resources in any hex of the Shadow Woods, you need to:\n- Use an Axe, spending 1 of its durability points, and choose anything you wish from the Gathering Table.\n- Or roll a Test of Courage and, on a Hit, roll what you find on the Gathering Table.\nAny item collected in the Shadow Woods can be sold for **10 coins**."
+        "hint": "To collect resources in any hex of the Shadow Woods, you need to:\n- Use an Axe, spending 1 of its durability points, and choose anything you wish from the Gathering Table.\n- Or roll a Test of Courage and, on a Hit, roll what you find on the Gathering Table.\n\nAny item collected in the Shadow Woods can be sold for **10 coins**."
       },
       "mushroomJungle": {
         "1": "100 coins",
@@ -458,7 +458,7 @@
         "4": "2 × Copper",
         "5": "1 × Gold",
         "6": "Any of the above",
-        "hint": "To collect resources in any hex of the Silent Wastes, you need to:\n- Use a Pickaxe. Spend 1 durability point and choose an item from the Gathering Table.\n- Or roll a Test of Courage and, on a Hit, roll what you find on the Gathering Table.\nAny item collected in the Silent Wastes can be sold for **10 coins** in any town."
+        "hint": "To collect resources in any hex of the Silent Wastes, you need to:\n- Use a Pickaxe. Spend 1 durability point and choose an item from the Gathering Table.\n- Or roll a Test of Courage and, on a Hit, roll what you find on the Gathering Table.\n\nAny item collected in the Silent Wastes can be sold for **10 coins** in any town."
       },
       "titanGarden": {
         "1": "A Leon Flower Garden",
