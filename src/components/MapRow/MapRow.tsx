@@ -13,6 +13,7 @@ export function MapRow({
   sheet,
   selectedCell,
   selectCell,
+  setSelectedCell,
 }: MapRowProps) {
   return (
     <div className='MapRow'>
@@ -25,6 +26,7 @@ export function MapRow({
             sheet={sheet}
             selectedCell={selectedCell}
             selectCell={selectCell}
+            setSelectedCell={setSelectedCell}
           />
         )
       })}

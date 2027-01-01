@@ -14,6 +14,7 @@ export type MapDisplayProps = {
   sheet: SheetCoordinate
   selectedCell: CellCoordinate | null
   selectCell: (coord: CellCoordinate) => void
+  setSelectedCell: (coord: CellCoordinate | null) => void
   // When set, the map scrollport is scrolled so this cell is centered
   // (narrow / scrollable layouts).
   scrollAnchorCell?: CellCoordinate | null
@@ -23,6 +24,7 @@ export function MapDisplay({
   sheet,
   selectedCell,
   selectCell,
+  setSelectedCell,
   scrollAnchorCell = null,
 }: MapDisplayProps) {
   const { settings } = useSettings()
@@ -51,6 +53,7 @@ export function MapDisplay({
               sheet={sheet}
               selectedCell={selectedCell}
               selectCell={selectCell}
+              setSelectedCell={setSelectedCell}
             />
           ))}
         </div>

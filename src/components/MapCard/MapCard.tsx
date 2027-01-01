@@ -90,6 +90,7 @@ export function MapCard({ isDead }: { isDead: boolean }) {
               sheet={visibleSheet}
               selectedCell={selectedCell}
               selectCell={toggleSelectCell}
+              setSelectedCell={setSelectedCell}
               scrollAnchorCell={isViewingCurrentSheet ? currentPosition : null}
             />
 

@@ -4,13 +4,15 @@ import { ConfigProvider, Dropdown, Modal, Spin } from 'antd'
 import { type EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { type MouseEvent, useCallback, useEffect, useState } from 'react'
 import { useMapState } from '@/components/MapDisplay/useMapState'
 import { useSettings } from '@/components/PageSettings/SettingsContext'
 import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden'
 import type { CellCoordinate } from '@/lib/character/types'
 import { useMapCellContextMenuItems } from './mapCellContextMenuItems'
 import { useMapActions } from './useMapActions'
+
+const cellMenuClosers = new Set<() => void>()
 
 const EmojiPicker = dynamic(
   () => import('emoji-picker-react').then(m => m.default),
@@ -30,6 +32,7 @@ type MapCellContextMenuProps = {
   isReachable: boolean
   label: string
   selectCell: (coord: CellCoordinate) => void
+  setSelectedCell: (coord: CellCoordinate | null) => void
 }
 
 export function MapCellContextMenu({
@@ -37,6 +40,7 @@ export function MapCellContextMenu({
   coordLabel,
   isReachable,
   selectCell,
+  setSelectedCell,
   label,
 }: MapCellContextMenuProps) {
   const t = useTranslations()
@@ -47,6 +51,14 @@ export function MapCellContextMenu({
   const [open, setOpen] = useState(false)
   const [emojiModalOpen, setEmojiModalOpen] = useState(false)
   const { settings } = useSettings()
+
+  useEffect(() => {
+    const close = () => setOpen(false)
+    cellMenuClosers.add(close)
+    return () => {
+      cellMenuClosers.delete(close)
+    }
+  }, [])
 
   const items = useMapCellContextMenuItems({
     setEmojiModalOpen,
@@ -65,6 +77,17 @@ export function MapCellContextMenu({
   const onDoubleClick = useCallback(() => {
     if (isReachable) moveToCell(coord)
   }, [isReachable, moveToCell, coord])
+
+  const onContextMenu = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault()
+      if (componentDisabled) return
+      for (const close of cellMenuClosers) close()
+      setSelectedCell(coord)
+      setOpen(true)
+    },
+    [componentDisabled, coord, setSelectedCell]
+  )
 
   return (
     <>
@@ -85,6 +108,7 @@ export function MapCellContextMenu({
           type='button'
           onClick={() => selectCell(coord)}
           onDoubleClick={onDoubleClick}
+          onContextMenu={onContextMenu}
           title={label}
           className='MapCell__Button'
           disabled={componentDisabled}>

@@ -23,6 +23,7 @@ export function MapCell({
   sheet,
   selectedCell,
   selectCell,
+  setSelectedCell,
 }: MapCellProps) {
   const t = useTranslations()
   const { settings } = useSettings()
@@ -72,6 +73,7 @@ export function MapCell({
         })}
         coordLabel={label}
         selectCell={selectCell}
+        setSelectedCell={setSelectedCell}
       />
       {journalRefCount > 0 ? (
         <span className='MapCell__JournalCount'>{journalRefCount}</span>
