@@ -156,6 +156,7 @@
       "item_name_label": "Nom d’objet",
       "item_note_label": "Note",
       "item_quantity_label": "Quantité",
+      "reorder_item": "Réordonner l’objet",
       "spell_name_label": "Nom du sort",
       "spell_note_label": "Note",
       "spellbook_empty": "Le grimoire est vide.",

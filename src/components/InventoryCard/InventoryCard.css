@@ -1,14 +1,51 @@
-.InventoryCard__Row > :nth-child(1) {
-  width: 50px;
+.InventoryCard__List {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  width: 100%;
+}
+
+.InventoryCard__Sortable {
+  width: 100%;
+}
+
+.InventoryCard__Sortable--dragging {
+  opacity: 0.7;
+}
+
+.InventoryCard__Row {
+  align-items: center;
+  display: flex;
+  gap: 0.5em;
+  width: 100%;
+}
+
+.InventoryCard__DragHandle {
+  cursor: grab;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.InventoryCard__DragHandle:active {
+  cursor: grabbing;
+}
+
+.InventoryCard__Quantity {
+  width: 3.125em;
 
   & > * {
     width: 100%;
   }
 }
 
-.InventoryCard__Row > :nth-child(2),
-.InventoryCard__Row > :nth-child(3) {
+.InventoryCard__Name,
+.InventoryCard__Note {
   flex: 1;
+  min-width: 0;
+}
+
+.InventoryCard__DeleteButton {
+  flex-shrink: 0;
 }
 
 @media (max-width: 767px) {
