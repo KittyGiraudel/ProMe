@@ -55,7 +55,6 @@ export function ClockCard() {
                 .map((paragraph, index) => (
                   <Typography.Text
                     key={`${paragraph}-${index}`}
-                    strong={index === 0}
                     style={{ display: 'block', marginBottom: 8 }}>
                     {paragraph}
                   </Typography.Text>
