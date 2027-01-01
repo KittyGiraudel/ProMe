@@ -16,6 +16,7 @@ export type CharacterCellData = {
   sheet: SheetCoordinate
   biome?: BiomeId
   icon?: string
+  station?: CharacterMapCell['station']
 }
 
 export const useMapState = () => {
@@ -38,6 +39,7 @@ export const useMapState = () => {
         sheet,
         biome: existing?.biome,
         icon: existing?.icon,
+        station: existing?.station,
       }
     },
     [cellsByKey]

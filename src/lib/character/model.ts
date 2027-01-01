@@ -98,6 +98,10 @@ function normalizeMapIcon(value: unknown): string | undefined {
   return splitGraphemes(icon).slice(0, MAX_MAP_ICON_LENGTH).join('')
 }
 
+function normalizeMapStation(value: unknown): CharacterMapCell['station'] {
+  return value === 'active' ? 'active' : undefined
+}
+
 function normalizeCharacterMapCell(value: unknown): CharacterMapCell | null {
   const raw = value as Partial<CharacterMapCell> | undefined
   if (!raw || typeof raw !== 'object') return null
@@ -107,12 +111,14 @@ function normalizeCharacterMapCell(value: unknown): CharacterMapCell | null {
 
   const icon = normalizeMapIcon(raw.icon)
   const biome = normalizeBiome(raw.biome)
+  const station = normalizeMapStation(raw.station)
 
   return {
     q,
     r,
     biome,
     icon,
+    ...(station ? { station } : {}),
   }
 }
 

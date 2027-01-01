@@ -40,6 +40,22 @@ describe('moveWithAutoBiome', () => {
     expect(result.discoveredBiome).toBeUndefined()
   })
 
+  it('keeps a station when auto-discovering biome on a station-only cell', () => {
+    const current: CharacterMapState = {
+      currentPosition: { q: 0, r: 0 },
+      cells: [{ q: 1, r: 0, station: 'active' }],
+    }
+    const result = moveWithAutoBiome(current, { q: 1, r: 0 }, () => 0.2)
+    expect(result.next.currentPosition).toEqual({ q: 1, r: 0 })
+    expect(result.next.cells).toContainEqual({
+      q: 1,
+      r: 0,
+      biome: 'sunkenSavannah',
+      icon: undefined,
+      station: 'active',
+    })
+  })
+
   it('moves to the Deep Heart without auto-assigning biome', () => {
     const current: CharacterMapState = {
       currentPosition: { q: 0, r: -1 },

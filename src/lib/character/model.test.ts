@@ -235,6 +235,46 @@ describe('character/model', () => {
     ])
   })
 
+  it('normalize keeps station active and drops unknown station values', () => {
+    const normalized = normalizeCharacter({
+      id: 'pc-station',
+      name: 'Test',
+      archetype: 'swordbearer',
+      map: {
+        currentPosition: { q: 0, r: 0 },
+        cells: [
+          { q: 1, r: 0, station: 'active' },
+          { q: 2, r: 0, biome: 'shadowWoods', station: 'inactive' },
+          { q: 3, r: 0, icon: '🏠', station: true },
+        ],
+      },
+    })
+    expect(normalized).not.toBeNull()
+    if (!normalized) return
+    expect(normalized.map.cells).toEqual([
+      { q: 1, r: 0, biome: undefined, icon: undefined, station: 'active' },
+      { q: 2, r: 0, biome: 'shadowWoods', icon: undefined },
+      { q: 3, r: 0, biome: undefined, icon: '🏠' },
+    ])
+  })
+
+  it('normalize keeps a station on the core hex', () => {
+    const normalized = normalizeCharacter({
+      id: 'pc-station-core',
+      name: 'Test',
+      archetype: 'wanderer',
+      map: {
+        currentPosition: { q: 0, r: 0 },
+        cells: [{ q: 0, r: 0, biome: 'shadowWoods', station: 'active' }],
+      },
+    })
+    expect(normalized).not.toBeNull()
+    if (!normalized) return
+    expect(normalized.map.cells).toEqual([
+      { q: 0, r: 0, biome: undefined, icon: undefined, station: 'active' },
+    ])
+  })
+
   it('validate rejects core biome assignment', () => {
     const pc = createCharacter()
     pc.map.cells = [{ q: 0, r: 0, biome: 'shadowWoods' }]

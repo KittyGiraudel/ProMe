@@ -27,7 +27,8 @@ export function updateCharacterMapCellAt(
   const key = toCellKey(target)
   const existing = nextByKey.get(key)
   const nextCell = build(existing)
-  if (!nextCell.biome && !nextCell.icon) nextByKey.delete(key)
+  if (!nextCell.biome && !nextCell.icon && !nextCell.station)
+    nextByKey.delete(key)
   else nextByKey.set(key, nextCell)
   return { ...current, cells: Array.from(nextByKey.values()) }
 }

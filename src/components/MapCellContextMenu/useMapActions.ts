@@ -14,6 +14,7 @@ import {
 import { randomId } from '@/lib/character/model'
 import {
   type CellCoordinate,
+  type CharacterMapCell,
   type JournalEntry,
   type StatPool,
 } from '@/lib/character/types'
@@ -40,6 +41,7 @@ export function useMapActions() {
           r: target.r,
           biome,
           icon: existing?.icon,
+          ...(existing?.station ? { station: existing.station } : {}),
         }))
       )
     },
@@ -64,6 +66,22 @@ export function useMapActions() {
           r: target.r,
           biome: existing?.biome,
           icon: icon || undefined,
+          ...(existing?.station ? { station: existing.station } : {}),
+        }))
+      )
+    },
+    [updateMap]
+  )
+
+  const setStationAt = useCallback(
+    (target: CellCoordinate, station: CharacterMapCell['station']) => {
+      updateMap(current =>
+        updateCharacterMapCellAt(current, target, existing => ({
+          q: target.q,
+          r: target.r,
+          biome: existing?.biome,
+          icon: existing?.icon,
+          ...(station ? { station } : {}),
         }))
       )
     },
@@ -153,6 +171,7 @@ export function useMapActions() {
       setRandomBiomeAt,
       moveToCell,
       setIconAt,
+      setStationAt,
       clearCellAt,
     }),
     [
@@ -161,6 +180,7 @@ export function useMapActions() {
       setRandomBiomeAt,
       moveToCell,
       setIconAt,
+      setStationAt,
       clearCellAt,
     ]
   )

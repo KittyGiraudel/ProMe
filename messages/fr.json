@@ -103,6 +103,7 @@
       "title": "Identité & Stats"
     },
     "map": {
+      "add_station": "Ajouter une gare",
       "biome_label": "Biome",
       "browser_warning": "Le module de cartographie utilise des <link>fonctionnalités modernes</link> qui ne sont pas supportées dans tous les navigateurs. Il est recommandé d’utiliser le navigateur Chrome.",
       "cell": "{coord}: {biome}{status, select, current { (actuel)} selected { (sélectionné)} reachable { (atteignable)} other {}}",
@@ -138,12 +139,14 @@
       "random_biome_discovered_description": "Vous découvrez {biomeName}. Marquez {additionalTilesToMark, plural, =1 {une case adjacente} other {# cases adjacentes}} du même biome ({biomeName}).",
       "random_biome_discovered_title": "Nouveau biome découvert",
       "random_biome": "Biome aléatoire (1D6)",
+      "remove_station": "Retirer la gare",
       "sheet": "Feuille : ({sheetQ}, {sheetR})",
       "sheet_right": "Feuille à droite",
       "sheet_left": "Feuille à gauche",
       "sheet_up": "Feuille en haut",
       "sheet_down": "Feuille en bas",
       "skip_map": "Passer la carte",
+      "station_label": "Gare",
       "title": "Cartographie",
       "unexplored": "Inexploré"
     },

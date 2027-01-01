@@ -103,6 +103,7 @@
       "title": "Identity & Stats"
     },
     "map": {
+      "add_station": "Add train station",
       "biome_label": "Biome",
       "browser_warning": "The map module uses <link>modern features</link> that are not supported in all browsers. It is recommended to use the Chrome browser for the best experience.",
       "cell": "{coord}: {biome}{status, select, current { (current)} selected { (selected)} reachable { (reachable)} other {}}",
@@ -138,12 +139,14 @@
       "random_biome_discovered_description": "You discover {biomeName}. Mark {additionalTilesToMark, plural, =1 {one adjacent hex} other {# adjacent hexes}} of the same biome ({biomeName}).",
       "random_biome_discovered_title": "New biome discovered",
       "random_biome": "Random biome (1D6)",
+      "remove_station": "Remove train station",
       "sheet": "Sheet: ({sheetQ}, {sheetR})",
       "sheet_right": "Sheet to the right",
       "sheet_left": "Sheet to the left",
       "sheet_up": "Sheet above",
       "sheet_down": "Sheet below",
       "skip_map": "Skip map",
+      "station_label": "Train station",
       "title": "Cartography",
       "unexplored": "Unexplored"
     },
