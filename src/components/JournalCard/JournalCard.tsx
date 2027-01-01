@@ -17,8 +17,10 @@ import { JournalEntryEditModal } from '@/components/Journal/JournalEntryEditModa
 import { JournalEntryFloatingEditor } from '@/components/Journal/JournalEntryFloatingEditor'
 import { useSettings } from '@/components/PageSettings/SettingsContext'
 import { SettingsHint } from '@/components/SettingsHint/SettingsHint'
+import { useWatchedJournal } from '@/hooks/useCharacterSheetDerived'
 import { PAGE_SIZE, useJournalActions } from '@/hooks/useJournalActions'
 import { useJournalEditing } from '@/hooks/useJournalEditing'
+import { useJournalHashNavigation } from '@/hooks/useJournalHashNavigation'
 import { useJournalPagination } from '@/hooks/useJournalPagination'
 import { useJournalSearch } from '@/hooks/useJournalSearch'
 import { randomId } from '@/lib/character/model'
@@ -70,6 +72,15 @@ export function JournalCardInner({
   } = useJournalSearch(fields)
   const { currentPage, setCurrentPage, pagedFields, onPageChange } =
     useJournalPagination({ fields: filteredFields, searchTerm })
+  const { entries } = useWatchedJournal()
+  useJournalHashNavigation({
+    entries,
+    filteredFields,
+    searchTerm,
+    setSearchTerm,
+    currentPage,
+    setCurrentPage,
+  })
   const { addEntry, removeEntry } = useJournalActions({
     count: totalCount,
     setCurrentPage,
