@@ -156,6 +156,7 @@
       "item_name_label": "Item name",
       "item_note_label": "Note",
       "item_quantity_label": "Quantity",
+      "reorder_item": "Reorder item",
       "spell_name_label": "Spell name",
       "spell_note_label": "Note",
       "spellbook_empty": "Spellbook is empty.",

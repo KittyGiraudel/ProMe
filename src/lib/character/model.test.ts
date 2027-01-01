@@ -124,6 +124,22 @@ describe('character/model', () => {
     }
   })
 
+  it('normalize preserves inventory item order', () => {
+    const normalized = normalizeCharacter({
+      id: 'pc-inventory-order',
+      name: 'Order',
+      archetype: 'swordbearer',
+      inventory: [
+        { id: 'i2', label: 'Bois', quantity: 2 },
+        { id: 'i1', label: 'Potion', quantity: 1 },
+      ],
+    })
+
+    expect(normalized).not.toBeNull()
+    if (!normalized) return
+    expect(normalized.inventory.map(item => item.id)).toEqual(['i2', 'i1'])
+  })
+
   it('validate accepts non-empty inventory and spells', () => {
     const pc = createCharacter({
       inventory: [
