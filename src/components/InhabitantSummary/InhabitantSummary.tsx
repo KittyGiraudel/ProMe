@@ -30,6 +30,7 @@ import {
   setInhabitantGender,
   setInhabitantNameDice,
   setInhabitantPersonality,
+  spokenNameContextRank,
 } from '@/lib/inhabitant/generate'
 import { personalityFromRank } from '@/lib/inhabitant/maps'
 import {
@@ -501,7 +502,7 @@ function ContextRow({
           )}
         </div>
       ) : null}
-      {roll.contextCard.rank === '10' ? (
+      {roll.contextCard.rank === spokenNameContextRank(t) ? (
         <div className='InhabitantSummary__context-followup'>
           <span className='InhabitantSummary__followup-label'>
             {t('inhabitant.context_spoken_name_label')}

@@ -1,5 +1,7 @@
+import { createTranslator } from 'use-intl/core'
 import { describe, expect, it } from 'vitest'
 import { testLocalize } from '@/lib/localization/testLocalize'
+import enMessages from '../../../messages/en.json'
 import { lookupName } from './data/namesByFaction'
 import {
   generateInhabitantWithFaction,
@@ -29,6 +31,16 @@ function makeRoll(over: Partial<InhabitantRoll> = {}): InhabitantRoll {
     gender: 'man',
     ...over,
   }
+}
+
+const testLocalizeEn = createTranslator({
+  locale: 'en',
+  messages: enMessages,
+})
+
+function rngFrom(values: number[]) {
+  let i = 0
+  return () => values[i++] ?? 0
 }
 
 describe('inhabitant/generate', () => {
@@ -97,7 +109,7 @@ describe('inhabitant/generate', () => {
     expect(next).toBe(roll)
   })
 
-  it('rerollInhabitantPart contextSpokenNameDice is a no-op when context is not 10', () => {
+  it('rerollInhabitantPart contextSpokenNameDice is a no-op when context is not the calling-a-name rank', () => {
     const roll = makeRoll()
     const next = rerollInhabitantPart(
       roll,
@@ -106,6 +118,83 @@ describe('inhabitant/generate', () => {
       () => 0.99
     )
     expect(next).toBe(roll)
+  })
+
+  it('rerolls spoken name on English calling-a-name rank 9 and not on Ruins rank 10', () => {
+    const calling = makeRoll({
+      contextCard: { suit: 'diamonds', rank: '9' },
+      contextSpokenNameDice: [1, 1],
+      contextSpokenName: lookupName('bruja', 1, 1),
+    })
+    const nextCalling = rerollInhabitantPart(
+      calling,
+      'contextSpokenNameDice',
+      testLocalizeEn,
+      () => 0.99
+    )
+    expect(nextCalling.contextSpokenNameDice).toEqual([6, 6])
+
+    const ruins = makeRoll({
+      contextCard: { suit: 'diamonds', rank: '10' },
+    })
+    expect(
+      rerollInhabitantPart(
+        ruins,
+        'contextSpokenNameDice',
+        testLocalizeEn,
+        () => 0.99
+      )
+    ).toBe(ruins)
+  })
+
+  it('rerolls spoken name on French calling-a-name rank 10 and not on Ruins rank 9', () => {
+    const calling = makeRoll({
+      contextCard: { suit: 'diamonds', rank: '10' },
+      contextSpokenNameDice: [1, 1],
+      contextSpokenName: lookupName('bruja', 1, 1),
+    })
+    const nextCalling = rerollInhabitantPart(
+      calling,
+      'contextSpokenNameDice',
+      testLocalize,
+      () => 0.99
+    )
+    expect(nextCalling.contextSpokenNameDice).toEqual([6, 6])
+
+    const ruins = makeRoll({
+      contextCard: { suit: 'diamonds', rank: '9' },
+    })
+    expect(
+      rerollInhabitantPart(
+        ruins,
+        'contextSpokenNameDice',
+        testLocalize,
+        () => 0.99
+      )
+    ).toBe(ruins)
+  })
+
+  it('rolls a spoken name when English context rerolls to rank 9, not rank 10', () => {
+    const roll = makeRoll()
+    const rank9 = rerollInhabitantPart(
+      roll,
+      'contextCard',
+      testLocalizeEn,
+      rngFrom([0, 0.55, 0, 0])
+    )
+    expect(rank9.contextCard.rank).toBe('9')
+    expect(rank9.contextSpokenNameDice).toEqual([1, 1])
+    expect(rank9.contextSpokenName).toBe(lookupName('bruja', 1, 1))
+
+    const rank10 = rerollInhabitantPart(
+      roll,
+      'contextCard',
+      testLocalizeEn,
+      rngFrom([0, 0.65])
+    )
+    expect(rank10.contextCard.rank).toBe('10')
+    expect(rank10.contextSpokenNameDice).toBeUndefined()
+    expect(rank10.contextSpokenName).toBeUndefined()
   })
 
   it('setInhabitantNameDice updates name string', () => {

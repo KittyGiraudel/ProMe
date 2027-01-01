@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { RichText } from '@/components/RichText/RichText'
 import { GATHERING_SCHEMA } from '@/lib/gathering/schema'
 import type { BiomeId, TranslationKey } from '@/lib/types'
 import { BiomeSection } from './BiomeSection'
@@ -39,7 +40,11 @@ export function BiomeGathering({ biome }: Props) {
           </div>
         ))}
       </div>
-      {hint && <p className='BiomeGathering__hint'>{hint}</p>}
+      {hint && (
+        <div className='BiomeGathering__hint'>
+          <RichText text={hint} lineBreaks={false} />
+        </div>
+      )}
     </BiomeSection>
   )
 }
