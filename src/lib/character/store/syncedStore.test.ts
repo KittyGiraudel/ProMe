@@ -166,7 +166,7 @@ describe('createSyncedCharacterStore', () => {
       const remote = makeStore([remoteChar])
       const store = createSyncedCharacterStore(local, remote)
       await store.login()
-      ;(remote.getAll as ReturnType<typeof vi.fn>).mockClear()
+      vi.mocked(remote.getAll).mockClear()
       await store.getAll()
       expect(remote.getAll).toHaveBeenCalled()
     })
@@ -184,9 +184,7 @@ describe('createSyncedCharacterStore', () => {
     it('succeeds on save even if the remote write fails', async () => {
       const local = makeStore([])
       const remote = makeStore([])
-      ;(remote.save as ReturnType<typeof vi.fn>).mockRejectedValue(
-        new Error('network error')
-      )
+      vi.mocked(remote.save).mockRejectedValue(new Error('network error'))
       const store = createSyncedCharacterStore(local, remote)
       await store.login()
       await expect(
@@ -214,8 +212,8 @@ describe('createSyncedCharacterStore', () => {
       const store = createSyncedCharacterStore(local, remote)
       await store.login()
       store.logout()
-      ;(local.getAll as ReturnType<typeof vi.fn>).mockClear()
-      ;(remote.getAll as ReturnType<typeof vi.fn>).mockClear()
+      vi.mocked(local.getAll).mockClear()
+      vi.mocked(remote.getAll).mockClear()
       await store.getAll()
       expect(local.getAll).toHaveBeenCalled()
       expect(remote.getAll).not.toHaveBeenCalled()
@@ -227,7 +225,7 @@ describe('createSyncedCharacterStore', () => {
       const store = createSyncedCharacterStore(local, remote)
       await store.login()
       store.logout()
-      ;(remote.save as ReturnType<typeof vi.fn>).mockClear()
+      vi.mocked(remote.save).mockClear()
       await store.save(makeChar('p', '2026-01-01T00:00:00.000Z'))
       expect(remote.save).not.toHaveBeenCalled()
     })
@@ -244,8 +242,8 @@ describe('createSyncedCharacterStore', () => {
 
       // Directly add a new character to the local mock (simulates a save while offline).
       const newChar = makeChar('new', '2026-01-10T00:00:00.000Z')
-      await (local.save as ReturnType<typeof vi.fn>)(newChar)
-      ;(remote.save as ReturnType<typeof vi.fn>).mockClear()
+      await local.save(newChar)
+      vi.mocked(remote.save).mockClear()
 
       await store.syncToRemote()
       expect(remote.save).toHaveBeenCalledWith(newChar)
@@ -260,8 +258,8 @@ describe('createSyncedCharacterStore', () => {
 
       // Add another remote-only char after login (simulates another device saving while we were offline)
       const anotherChar = makeChar('another', '2026-01-08T00:00:00.000Z')
-      await (remote.save as ReturnType<typeof vi.fn>)(anotherChar)
-      ;(local.import as ReturnType<typeof vi.fn>).mockClear()
+      await remote.save(anotherChar)
+      vi.mocked(local.import).mockClear()
 
       await store.syncToRemote()
       expect(local.import).toHaveBeenCalledWith(
