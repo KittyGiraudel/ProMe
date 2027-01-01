@@ -6,6 +6,7 @@ import type {
   Gender,
   Personality,
   PlayingCard,
+  Rank,
 } from '@/lib/types'
 import { lookupName } from './data/namesByFaction'
 import {
@@ -54,8 +55,21 @@ export function mapKindFromContextSevenDie(
   return die >= 1 && die <= 3 ? 'localisation' : 'biome'
 }
 
+/**
+ * Rank of the calling-a-name context, which asks for a name from the page 60 table.
+ * English and French rulebooks place that event on different ranks.
+ */
+export function spokenNameContextRank(t: _Translator): Rank {
+  return String(
+    t('inhabitant.context_by_rank.9', { name: '', gender: 'man' })
+  ).includes('page 60')
+    ? '9'
+    : '10'
+}
+
 function rollContextFollowups(
   roll: Pick<InhabitantRoll, 'faction' | 'contextCard'>,
+  t: _Translator,
   rng: () => number
 ): Pick<
   InhabitantRoll,
@@ -66,7 +80,7 @@ function rollContextFollowups(
     const contextSevenDie = rollD6(rng)
     return { contextSevenDie }
   }
-  if (rank === '10') {
+  if (rank === spokenNameContextRank(t)) {
     const contextSpokenNameDice = roll2D6(rng)
     const contextSpokenName = lookupName(
       roll.faction,
@@ -91,7 +105,7 @@ function rollInhabitantRoll(
   const name = lookupName(faction, nameDice[0], nameDice[1])
   const genderDie = rollD6(rng)
   const gender = genderFromD6(genderDie)
-  const follow = rollContextFollowups({ faction, contextCard }, rng)
+  const follow = rollContextFollowups({ faction, contextCard }, t, rng)
   const contextParams: { name: string; gender: string; type?: string } = {
     name,
     gender,
@@ -147,14 +161,13 @@ export function setInhabitantFaction(
 ): InhabitantRoll {
   const factionDie = canonicalFactionDie(faction)
   const name = lookupName(faction, roll.nameDice[0], roll.nameDice[1])
-  const contextSpokenName =
-    roll.contextCard.rank === '10' && roll.contextSpokenNameDice
-      ? lookupName(
-          faction,
-          roll.contextSpokenNameDice[0],
-          roll.contextSpokenNameDice[1]
-        )
-      : roll.contextSpokenName
+  const contextSpokenName = roll.contextSpokenNameDice
+    ? lookupName(
+        faction,
+        roll.contextSpokenNameDice[0],
+        roll.contextSpokenNameDice[1]
+      )
+    : roll.contextSpokenName
   return { ...roll, factionDie, faction, name, contextSpokenName }
 }
 
@@ -208,14 +221,13 @@ export function rerollInhabitantPart(
       const factionDie = rollD6(rng)
       const faction = factionFromD6(factionDie)
       const name = lookupName(faction, roll.nameDice[0], roll.nameDice[1])
-      const contextSpokenName =
-        roll.contextCard.rank === '10' && roll.contextSpokenNameDice
-          ? lookupName(
-              faction,
-              roll.contextSpokenNameDice[0],
-              roll.contextSpokenNameDice[1]
-            )
-          : roll.contextSpokenName
+      const contextSpokenName = roll.contextSpokenNameDice
+        ? lookupName(
+            faction,
+            roll.contextSpokenNameDice[0],
+            roll.contextSpokenNameDice[1]
+          )
+        : roll.contextSpokenName
       return { ...roll, factionDie, faction, name, contextSpokenName }
     }
     case 'nameDice': {
@@ -237,6 +249,7 @@ export function rerollInhabitantPart(
       })
       const follow = rollContextFollowups(
         { faction: roll.faction, contextCard },
+        t,
         rng
       )
       return {
@@ -254,7 +267,7 @@ export function rerollInhabitantPart(
       return { ...roll, contextSevenDie: rollD6(rng) }
     }
     case 'contextSpokenNameDice': {
-      if (roll.contextCard.rank !== '10') return roll
+      if (roll.contextCard.rank !== spokenNameContextRank(t)) return roll
       const contextSpokenNameDice = roll2D6(rng)
       const contextSpokenName = lookupName(
         roll.faction,
