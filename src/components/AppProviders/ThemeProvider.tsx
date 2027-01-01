@@ -63,6 +63,13 @@ const DARK_TOKENS = {
       itemSelectedBg: '#243028',
       itemSelectedColor: '#c8ddd0',
     },
+    // colorPrimary is too dark for selected tab labels on dark surfaces.
+    Tabs: {
+      itemSelectedColor: '#8abfa8',
+      itemHoverColor: '#8abfa8',
+      itemActiveColor: '#6aaa88',
+      inkBarColor: '#8abfa8',
+    },
   },
 }
 
