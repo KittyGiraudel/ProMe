@@ -4,13 +4,14 @@ import { ConfigProvider } from 'antd'
 import { useEffect, useRef } from 'react'
 import { useMapActions } from '@/components/MapCellContextMenu/useMapActions'
 import { useSettings } from '@/components/PageSettings/SettingsContext'
-import type { CellCoordinate } from '@/lib/character/types'
+import type { CellCoordinate, CharacterMapCell } from '@/lib/character/types'
 import type { BiomeId } from '@/lib/types'
 import { useMapState } from './useMapState'
 
 type CellClipboard = {
   icon?: string
   biome?: BiomeId
+  station?: CharacterMapCell['station']
 }
 
 function isInTextField(target: EventTarget | null): boolean {
@@ -31,7 +32,7 @@ export function useMapCopyPaste({
   const { componentDisabled } = ConfigProvider.useConfig()
   const { settings } = useSettings()
   const { getCellState } = useMapState()
-  const { setBiomeAt, setIconAt } = useMapActions()
+  const { setBiomeAt, setIconAt, setStationAt } = useMapActions()
   const clipboard = useRef<CellClipboard | null>(null)
 
   useEffect(
@@ -45,19 +46,21 @@ export function useMapCopyPaste({
 
         if (e.key === 'c') {
           e.preventDefault()
-          const { icon, biome } = getCellState(selectedCell) ?? {
+          const { icon, biome, station } = getCellState(selectedCell) ?? {
             icon: undefined,
             biome: undefined,
+            station: undefined,
           }
-          clipboard.current = { icon, biome }
+          clipboard.current = { icon, biome, station }
         } else if (e.key === 'v') {
           if (componentDisabled) return
           if (!clipboard.current) return
           if (isDead) return
           e.preventDefault()
-          const { icon, biome } = clipboard.current
+          const { icon, biome, station } = clipboard.current
           setBiomeAt(selectedCell, biome)
           setIconAt(selectedCell, icon)
+          setStationAt(selectedCell, station)
         }
       }
 
@@ -70,6 +73,7 @@ export function useMapCopyPaste({
       selectedCell,
       setBiomeAt,
       setIconAt,
+      setStationAt,
       isDead,
       settings,
     ]

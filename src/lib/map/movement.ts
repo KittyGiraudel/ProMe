@@ -34,8 +34,10 @@ export function moveWithAutoBiome(
       r: target.r,
       biome: discoveredBiome.biome,
       icon: existing?.icon,
+      ...(existing?.station ? { station: existing.station } : {}),
     }
-    if (!nextCell.biome && !nextCell.icon) nextByKey.delete(targetKey)
+    if (!nextCell.biome && !nextCell.icon && !nextCell.station)
+      nextByKey.delete(targetKey)
     else nextByKey.set(targetKey, nextCell)
     return {
       next: {

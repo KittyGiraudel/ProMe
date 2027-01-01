@@ -25,7 +25,7 @@ describe('character/createFromIdentity', () => {
         currentPosition: { q: 3, r: -1 },
         cells: [
           { q: 0, r: 0, biome: 'prairieSea', icon: 'x' },
-          { q: 1, r: 0, biome: 'shadowWoods', icon: 'o' },
+          { q: 1, r: 0, biome: 'shadowWoods', icon: 'o', station: 'active' },
         ],
       },
       journalEntries: [

@@ -28,9 +28,12 @@ export type CellCoordinate = {
   r: number
 }
 
+export type MapStation = 'active'
+
 export type CharacterMapCell = CellCoordinate & {
   biome?: BiomeId
   icon?: string
+  station?: MapStation
 }
 
 export type CharacterMapState = {

@@ -182,12 +182,13 @@ export function useMapCellContextMenuItems({
 }): MenuProps['items'] {
   const t = useTranslations()
   const { getLinksForCell } = useWatchedJournal()
-  const { moveToCell, clearCellAt } = useMapActions()
+  const { moveToCell, clearCellAt, setStationAt } = useMapActions()
   const { getCellState } = useMapState()
   const journalLinks = getLinksForCell(coord)
-  const { icon, biome } = getCellState(coord) ?? {
+  const { icon, biome, station } = getCellState(coord) ?? {
     icon: undefined,
     biome: undefined,
+    station: undefined,
   }
   const journalSubmenuChildren = useJournalSubmenuChildren(journalLinks)
   const biomeSubmenuChildren = useBiomeSubmenuChildren(coord)
@@ -196,7 +197,26 @@ export function useMapCellContextMenuItems({
     !!icon,
     setEmojiModalOpen
   )
-  const hasCellContent = Boolean(icon || biome)
+  const stationSubmenuChildren = useMemo(
+    () =>
+      station
+        ? [
+            {
+              key: 'station:remove',
+              label: t('characters.map.remove_station'),
+              onClick: () => setStationAt(coord, undefined),
+            },
+          ]
+        : [
+            {
+              key: 'station:add',
+              label: t('characters.map.add_station'),
+              onClick: () => setStationAt(coord, 'active'),
+            },
+          ],
+    [t, station, setStationAt, coord]
+  )
+  const hasCellContent = Boolean(icon || biome || station)
 
   return useMemo(() => {
     const actionItems: NonNullable<MenuProps['items']> = [
@@ -232,6 +252,11 @@ export function useMapCellContextMenuItems({
             label: t('characters.map.icon_label'),
             children: iconSubmenuChildren,
           },
+          {
+            key: 'station-group',
+            label: t('characters.map.station_label'),
+            children: stationSubmenuChildren,
+          },
           ...(journalLinks.length > 0
             ? [
                 {
@@ -257,6 +282,7 @@ export function useMapCellContextMenuItems({
     journalLinks,
     biomeSubmenuChildren,
     iconSubmenuChildren,
+    stationSubmenuChildren,
     journalSubmenuChildren,
     clearCellAt,
     coord,
