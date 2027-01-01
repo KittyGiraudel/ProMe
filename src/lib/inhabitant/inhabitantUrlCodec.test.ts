@@ -1,11 +1,18 @@
+import { createTranslator } from 'use-intl/core'
 import { describe, expect, it } from 'vitest'
 import { testLocalize } from '@/lib/localization/testLocalize'
+import enMessages from '../../../messages/en.json'
 import { lookupName } from './data/namesByFaction'
 import {
   decodeInhabitantRollParam,
   encodeInhabitantRoll,
 } from './inhabitantUrlCodec'
 import { factionFromD6, genderFromD6 } from './maps'
+
+const testLocalizeEn = createTranslator({
+  locale: 'en',
+  messages: enMessages,
+})
 
 describe('inhabitantUrlCodec', () => {
   it('decodes legacy 8-char and round-trips through v2 encode', () => {
@@ -44,6 +51,16 @@ describe('inhabitantUrlCodec', () => {
     ).toEqual(roll)
   })
 
+  it('decodes English calling-a-name rank 9 with two spoken-name dice', () => {
+    const encoded = '1H2H2D931111'
+    const roll = decodeInhabitantRollParam(encoded, testLocalizeEn)
+    expect(roll).not.toBeNull()
+    expect(roll!.contextCard.rank).toBe('9')
+    expect(roll!.contextSpokenNameDice).toEqual([1, 1])
+    expect(roll!.contextSpokenName).toBeDefined()
+    expect(encodeInhabitantRoll(roll!)).toBe(encoded)
+  })
+
   it('round-trips v2 when age and personality cards differ', () => {
     const factionDie = 1
     const faction = factionFromD6(factionDie)
@@ -73,6 +90,8 @@ describe('inhabitantUrlCodec', () => {
   it('rejects wrong tail for context rank', () => {
     expect(decodeInhabitantRollParam('1H2C31115', testLocalize)).toBeNull()
     expect(decodeInhabitantRollParam('1H2C711112', testLocalize)).toBeNull()
+    expect(decodeInhabitantRollParam('1H2H2DT31111', testLocalizeEn)).toBeNull()
+    expect(decodeInhabitantRollParam('1H2H2D931111', testLocalize)).toBeNull()
   })
 
   it('rejects bad lengths and garbage', () => {

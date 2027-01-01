@@ -5,7 +5,7 @@ import {
 } from '@/lib/codec/cards'
 import type { PlayingCard } from '@/lib/types'
 import { lookupName } from './data/namesByFaction'
-import type { InhabitantRoll } from './generate'
+import { type InhabitantRoll, spokenNameContextRank } from './generate'
 import { factionFromD6, genderFromD6 } from './maps'
 
 function parseFactionDie(c: string): number | null {
@@ -130,17 +130,14 @@ function decodeInhabitantRollBaseV2(
 
 /**
  * Compact query: 1D6 faction, 2× age/personality cards, context, 2D6 name, 1D6 gender — 10 chars.
- * Optional tail: +1 D6 if context rank 7, +2 D6 if context rank 10.
+ * Optional tail: +1 D6 if context rank 7, +2 D6 if context is the calling-a-name rank.
  * Legacy 8/9/10-char payloads (single merged age/personality card) still decode.
  */
 export function encodeInhabitantRoll(roll: InhabitantRoll): string {
   let s = `${roll.factionDie}${encodeCard(roll.ageCard)}${encodeCard(roll.personalityCard)}${encodeCard(roll.contextCard)}${roll.nameDice[0]}${roll.nameDice[1]}${roll.genderDie}`
   if (roll.contextCard.rank === '7' && roll.contextSevenDie != null) {
     s += String(roll.contextSevenDie)
-  } else if (
-    roll.contextCard.rank === '10' &&
-    roll.contextSpokenNameDice != null
-  ) {
+  } else if (roll.contextSpokenNameDice != null) {
     s += String(roll.contextSpokenNameDice[0])
     s += String(roll.contextSpokenNameDice[1])
   }
@@ -153,7 +150,7 @@ function tryDecodeLegacyLength10(
 ): InhabitantRoll | null {
   if (compact.length !== 10) return null
   const base = decodeInhabitantRollBaseLegacy(compact.slice(0, 8), t)
-  if (!base || base.contextCard.rank !== '10') return null
+  if (!base || base.contextCard.rank !== spokenNameContextRank(t)) return null
   const a = parseNameDie(compact[8]!)
   const b = parseNameDie(compact[9]!)
   if (a === null || b === null) return null
@@ -200,7 +197,7 @@ export function decodeInhabitantRollParam(
   if (len === 12) {
     const base = decodeInhabitantRollBaseV2(compact.slice(0, 10), t)
     if (!base) return null
-    if (base.contextCard.rank !== '10') return null
+    if (base.contextCard.rank !== spokenNameContextRank(t)) return null
     const a = parseNameDie(compact[10]!)
     const b = parseNameDie(compact[11]!)
     if (a === null || b === null) return null
