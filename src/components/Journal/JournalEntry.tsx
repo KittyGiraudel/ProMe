@@ -5,6 +5,7 @@ import { Button, ConfigProvider, Form } from 'antd'
 import type { FormListFieldData } from 'antd/es/form'
 import { useTranslations } from 'next-intl'
 import { JournalEntryBodyPreview } from '@/components/Journal/JournalEntryBodyPreview'
+import { journalEntryAnchorId } from '@/lib/journal/journalHash'
 
 type JournalEntryProps = {
   field: FormListFieldData
@@ -39,7 +40,7 @@ export function JournalEntry({
   const entryId = form.getFieldValue(['journalEntries', field.name, 'id']) as
     | string
     | undefined
-  const entryAnchor = entryId ? `journal-${entryId}` : undefined
+  const entryAnchor = entryId ? journalEntryAnchorId(entryId) : undefined
 
   return (
     <div id={entryAnchor} className='Journal__entry'>

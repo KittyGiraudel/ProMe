@@ -9,6 +9,7 @@ import { BIOME_IDS } from '@/constants/misc'
 import { useWatchedJournal } from '@/hooks/useCharacterSheetDerived'
 import { CellCoordinate } from '@/lib/character/types'
 import type { JournalEntryLink } from '@/lib/journal/cellReferenceIndex'
+import { journalEntryAnchorId } from '@/lib/journal/journalHash'
 import type { BiomeId } from '@/lib/types'
 import { useMapActions } from './useMapActions'
 
@@ -26,7 +27,7 @@ function JournalEntryMenuLabel({
 
   return (
     <a
-      href={`#journal-${link.entryId}`}
+      href={`#${journalEntryAnchorId(link.entryId)}`}
       style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
       <Typography.Text
         style={{ flex: 1, minWidth: 0 }}

@@ -36,7 +36,6 @@ export function useJournalPagination({
 
   const onPageChange = useCallback((page: number) => {
     setCurrentPage(page)
-    document.getElementById('journal')?.scrollIntoView({ block: 'center' })
   }, [])
 
   return useMemo(
