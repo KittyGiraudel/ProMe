@@ -6,6 +6,7 @@ import {
   type SetStateAction,
   useCallback,
   useEffect,
+  useRef,
 } from 'react'
 import { useHash } from '@/components/Navigation/useHash'
 import { useSettings } from '@/components/PageSettings/SettingsContext'
@@ -26,14 +27,18 @@ function findFilteredFieldIndex(
 }
 
 function scrollJournalEntryIntoView(entryId: string) {
-  document
-    .getElementById(journalEntryAnchorId(entryId))
-    ?.scrollIntoView({ block: 'center' })
+  const element = document.getElementById(journalEntryAnchorId(entryId))
+  if (!element) return false
+  element.scrollIntoView({ block: 'center' })
+  return true
 }
 
 /**
  * Follow `#journal-<id>` hashes by clearing a hiding search, switching the
  * journal page, and scrolling the matching entry into view.
+ *
+ * The hash is followed only when it is opened or clicked. Later pagination or
+ * search stays under the user's control even if the hash remains in the URL.
  */
 export function useJournalHashNavigation({
   entries,
@@ -60,6 +65,7 @@ export function useJournalHashNavigation({
       : findFilteredFieldIndex(filteredFields, entries, entryId)
   const entryExists =
     entryId != null && entries.some(entry => entry.id === entryId)
+  const pendingFollowIdRef = useRef<string | null>(null)
 
   const revealEntry = useCallback(
     (targetId: string) => {
@@ -94,6 +100,14 @@ export function useJournalHashNavigation({
     ]
   )
 
+  const followEntry = useCallback(
+    (targetId: string) => {
+      pendingFollowIdRef.current = targetId
+      revealEntry(targetId)
+    },
+    [revealEntry]
+  )
+
   useEffect(
     function retriggerSameJournalHashClicks() {
       function handleClick(event: MouseEvent) {
@@ -109,28 +123,43 @@ export function useJournalHashNavigation({
           return
         }
 
-        revealEntry(clickedId)
-        requestAnimationFrame(() => scrollJournalEntryIntoView(clickedId))
+        followEntry(clickedId)
+        requestAnimationFrame(() => {
+          if (scrollJournalEntryIntoView(clickedId)) {
+            pendingFollowIdRef.current = null
+          }
+        })
       }
 
       document.addEventListener('click', handleClick, true)
       return () => document.removeEventListener('click', handleClick, true)
     },
-    [revealEntry]
+    [followEntry]
   )
 
   useEffect(
-    function revealHashedJournalEntry() {
-      if (!entryId || !entryExists) return
-      revealEntry(entryId)
+    function markJournalHashFollow() {
+      pendingFollowIdRef.current = entryId
+    },
+    [entryId]
+  )
+
+  useEffect(
+    function revealFollowedJournalEntry() {
+      const pendingId = pendingFollowIdRef.current
+      if (!pendingId || pendingId !== entryId || !entryExists) return
+      revealEntry(pendingId)
     },
     [entryExists, entryId, fieldIndex, revealEntry]
   )
 
   useEffect(
-    function scrollHashedJournalEntryIntoView() {
-      if (!entryId) return
-      scrollJournalEntryIntoView(entryId)
+    function scrollFollowedJournalEntryIntoView() {
+      const pendingId = pendingFollowIdRef.current
+      if (!pendingId) return
+      if (scrollJournalEntryIntoView(pendingId)) {
+        pendingFollowIdRef.current = null
+      }
     },
     [currentPage, entryId, fieldIndex]
   )
