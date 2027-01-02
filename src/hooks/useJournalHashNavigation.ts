@@ -13,6 +13,7 @@ import { useSettings } from '@/components/PageSettings/SettingsContext'
 import { PAGE_SIZE } from '@/hooks/useJournalActions'
 import type { JournalEntry } from '@/lib/character/types'
 import {
+  JOURNAL_ENTRY_HASH_PREFIX,
   journalEntryAnchorId,
   journalPageForIndex,
   parseJournalEntryIdFromHash,
@@ -113,7 +114,9 @@ export function useJournalHashNavigation({
       function handleClick(event: MouseEvent) {
         const target = event.target
         if (!(target instanceof Element)) return
-        const anchor = target.closest('a[href^="#journal-"]')
+        const anchor = target.closest(
+          `a[href^="#${JOURNAL_ENTRY_HASH_PREFIX}"]`
+        )
         if (!anchor) return
         const clickedId = parseJournalEntryIdFromHash(
           anchor.getAttribute('href')
