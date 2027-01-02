@@ -1,10 +1,11 @@
 'use client'
 
 import { ConfigProvider, Dropdown, Modal, Spin } from 'antd'
-import { type EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react'
+import { type EmojiClickData, EmojiStyle } from 'emoji-picker-react'
+import { emojiDataForLocale } from 'emoji-picker-react/locales'
 import dynamic from 'next/dynamic'
-import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { useCallback, useMemo, useState } from 'react'
 import { useMapState } from '@/components/MapDisplay/useMapState'
 import { useSettings } from '@/components/PageSettings/SettingsContext'
 import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden'
@@ -40,6 +41,7 @@ export function MapCellContextMenu({
   label,
 }: MapCellContextMenuProps) {
   const t = useTranslations()
+  const locale = useLocale()
   const { getCellState } = useMapState()
   const { moveToCell, setIconAt } = useMapActions()
   const biome = getCellState(coord)?.biome
@@ -47,6 +49,15 @@ export function MapCellContextMenu({
   const [open, setOpen] = useState(false)
   const [emojiModalOpen, setEmojiModalOpen] = useState(false)
   const { settings } = useSettings()
+  const pickerLabels = useMemo(
+    () => ({
+      searchPlaceholder: t('characters.map.emoji_search_placeholder'),
+      loading: t('characters.map.emoji_picker_loading'),
+      loadingError: t('characters.map.emoji_picker_loading_error'),
+      retryLoading: t('characters.map.emoji_picker_retry'),
+    }),
+    [t]
+  )
 
   const items = useMapCellContextMenuItems({
     setEmojiModalOpen,
@@ -107,9 +118,10 @@ export function MapCellContextMenu({
         <div className='Map__EmojiPickerWrap'>
           <EmojiPicker
             onEmojiClick={onEmojiPicked}
-            theme={Theme.LIGHT}
+            colorScheme={settings.appearance.theme}
             emojiStyle={EmojiStyle.NATIVE}
-            searchPlaceHolder={t('characters.map.emoji_search_placeholder')}
+            emojiData={emojiDataForLocale(locale)}
+            labels={pickerLabels}
             width={320}
             height={380}
             previewConfig={{ showPreview: false }}
